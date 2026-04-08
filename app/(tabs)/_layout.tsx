@@ -1,35 +1,20 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
-
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useSession } from '@/src/state/session-store';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const { user } = useSession();
+  const isOwner = user?.role === 'pitch_owner' || user?.role === 'admin';
+  const isAdmin = user?.role === 'admin';
 
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
+    <Tabs screenOptions={{ headerShown: true }}>
+      <Tabs.Screen name="index" options={{ title: 'Explore' }} />
+      <Tabs.Screen name="tickets" options={{ title: 'Tickets' }} />
+      <Tabs.Screen name="play" options={{ title: 'Play' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+      <Tabs.Screen name="owner" options={{ title: 'Owner', href: isOwner ? undefined : null }} />
+      <Tabs.Screen name="admin" options={{ title: 'Admin', href: isAdmin ? undefined : null }} />
     </Tabs>
   );
 }
